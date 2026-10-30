@@ -1,3 +1,9 @@
+<img width="1748" height="728" alt="image" src="https://github.com/user-attachments/assets/8b279ab4-4859-4c64-81c5-a91a8a564ace" />
+<img width="1748" height="728" alt="lead_exporter_1748x728" src="https://github.com/user-attachments/assets/c8509f58-343d-484b-837a-bd6438f3bf89" />
+
+
+
+
 # Lead Exporter for WhatsApp Web
 
 A Chrome extension that exports leads (phone numbers) from WhatsApp Web to Excel/CSV, plus an admin panel for selling and managing licenses.
