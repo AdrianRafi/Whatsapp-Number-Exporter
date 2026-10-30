@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lead Exporter অ্যাডমিন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f3f6f5; --surface: #ffffff; --ink: #15211e; --muted: #66766f; --faint: #9aa8a3; --line: #e2e8e5; --hover: #f7f9f8;
+    --accent: #0f7a52; --accent-ink: #ffffff; --accent-soft: #e4f2eb;
+    --gold: #94650b; --gold-soft: #fbf1da; --danger: #b4472a; --danger-soft: #fbebe5;
+    --shadow: 0 12px 32px rgba(21, 33, 30, .14);
+    --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101615; --surface: #171f1d; --ink: #e5eeea; --muted: #94a59f; --faint: #66766f; --line: #26312e; --hover: #1c2523;
+      --accent: #3dbe8b; --accent-ink: #07140f; --accent-soft: #1a3328;
+      --gold: #e6c36c; --gold-soft: #33291a; --danger: #f09b7b; --danger-soft: #38221a;
+      --shadow: 0 12px 32px rgba(0, 0, 0, .5);
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 15px/1.6 "Hind Siliguri", "Nirmala UI", "Noto Sans Bengali", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  .hidden { display: none !important; }
+  .num { font-variant-numeric: tabular-nums; }
+  svg.i { width: 18px; height: 18px; flex: none; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+  /* form basics */
+  label { display: block; font-size: 13.5px; color: var(--muted); margin: 12px 0 5px; font-weight: 500; }
+  input, select, textarea { width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); transition: border-color .15s; }
+  textarea { height: auto; min-height: 72px; padding: 9px 12px; resize: vertical; }
+  input:hover, select:hover, textarea:hover { border-color: var(--faint); }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 40px; padding: 0 16px; border-radius: 9px;
+    border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 600; white-space: nowrap; }
+  .btn:hover { filter: brightness(1.06); }
+  .btn.ghost { background: var(--surface); color: var(--ink); border-color: var(--line); font-weight: 500; }
+  .btn.ghost:hover { background: var(--hover); filter: none; }
+  .btn.sm { height: 32px; padding: 0 11px; font-size: 13.5px; border-radius: 8px; }
+  .btn.full { width: 100%; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .iconbtn { width: 32px; height: 32px; display: inline-grid; place-items: center; border: 0; background: none; border-radius: 8px; color: var(--muted); }
+  .iconbtn:hover { background: var(--hover); color: var(--ink); }
+  .msg { margin-top: 14px; padding: 10px 12px; border-radius: 9px; background: var(--danger-soft); color: var(--danger); font-size: 14px; }
+  .lnk { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
+  .lnk:hover { color: var(--ink); }
+
+  /* auth screens */
+  .auth { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+  .authbox { width: 100%; max-width: 400px; }
+  .mark { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; margin-bottom: 26px; }
+  .mark .logo { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; }
+  .mark small { display: block; font-weight: 500; font-size: 13px; color: var(--muted); line-height: 1.2; }
+  .authbox h1 { font-size: 26px; line-height: 1.25; margin: 0 0 6px; letter-spacing: -.01em; }
+  .authbox > p { color: var(--muted); margin: 0 0 18px; font-size: 14.5px; }
+  .authbox form .btn { margin-top: 20px; }
+  .authbox .alt { margin-top: 18px; }
+
+  /* shell */
+  .shell { display: grid; grid-template-columns: 236px 1fr; min-height: 100vh; }
+  .side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 20px 14px; border-right: 1px solid var(--line); background: var(--surface); }
+  .side .mark { margin: 2px 8px 26px; font-size: 15.5px; }
+  .side .mark .logo { width: 30px; height: 30px; border-radius: 9px; }
+  .side nav { display: grid; gap: 2px; }
+  .navitem { display: flex; align-items: center; gap: 11px; height: 40px; padding: 0 10px; border: 0; background: none; border-radius: 9px; color: var(--muted); font-weight: 500; text-align: left; }
+  .navitem:hover { background: var(--hover); color: var(--ink); }
+  .navitem[aria-current=page] { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+  .navitem[aria-current=page] svg { color: var(--accent); }
+  .navitem .count { margin-left: auto; font-size: 13px; color: var(--faint); font-weight: 500; }
+  .side-foot { margin-top: auto; padding: 12px 10px 0; border-top: 1px solid var(--line); }
+  .side-foot .who { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 6px; }
+
+  .main { min-width: 0; padding: 30px 40px 80px; }
+  .view { max-width: 1120px; }
+  .pagehead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+  .pagehead h1 { margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: -.015em; }
+  .pagehead p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+  .pagehead p b { color: var(--ink); font-weight: 600; }
+
+  .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+  .search { position: relative; flex: 1; min-width: 220px; max-width: 360px; }
+  .search svg { position: absolute; left: 11px; top: 11px; width: 18px; height: 18px; color: var(--faint); }
+  .search input { padding-left: 36px; }
+  .seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+  .seg button { border: 0; background: none; height: 32px; padding: 0 13px; border-radius: 7px; color: var(--muted); font-size: 14px; }
+  .seg button[aria-pressed=true] { background: var(--ink); color: var(--surface); font-weight: 600; }
+  .toolbar .right { margin-left: auto; display: flex; gap: 8px; }
+
+  /* table */
+  .tablecard { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .tablewrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 820px; }
+  th { text-align: left; font-weight: 500; color: var(--muted); font-size: 13px; padding: 12px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 13px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: var(--hover); }
+  tr.off td > * { opacity: .55; }
+  .who-cell b { display: block; font-weight: 600; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .key { display: inline-flex; align-items: center; gap: 2px; font-family: var(--mono); font-size: 13.5px; letter-spacing: .03em; white-space: nowrap; }
+  .key .iconbtn { width: 28px; height: 28px; }
+  .key .iconbtn svg { width: 15px; height: 15px; }
+  .devs { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+  .meter { width: 46px; height: 5px; border-radius: 9px; background: var(--line); overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--accent); border-radius: 9px; }
+  .meter.full i { background: var(--gold); }
+  .state { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .state.off::before { background: var(--danger); }
+  .badge { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+  .badge.paid { background: var(--gold-soft); color: var(--gold); }
+  .badge.free { background: var(--hover); color: var(--muted); border: 1px solid var(--line); }
+  .rowacts { display: flex; justify-content: flex-end; gap: 4px; }
+  .empty { padding: 56px 20px; text-align: center; color: var(--muted); }
+  .empty b { display: block; color: var(--ink); font-size: 16px; margin-bottom: 4px; }
+  .empty .btn { margin-top: 14px; }
+
+  /* row menu */
+  .menu { position: fixed; z-index: 40; min-width: 200px; background: var(--surface); border: 1px solid var(--line); border-radius: 11px; box-shadow: var(--shadow); padding: 5px; }
+  .menu button { display: flex; width: 100%; align-items: center; gap: 10px; border: 0; background: none; padding: 8px 10px; border-radius: 7px; text-align: left; font-size: 14px; }
+  .menu button:hover { background: var(--hover); }
+  .menu button.danger { color: var(--danger); }
+  .menu hr { border: 0; border-top: 1px solid var(--line); margin: 5px 2px; }
+
+  /* drawer */
+  .drawer { position: fixed; inset: 0; z-index: 30; display: flex; justify-content: flex-end; }
+  .drawer .scrim { position: absolute; inset: 0; background: rgba(16, 24, 22, .32); animation: fade .18s ease-out; }
+  .drawer .panel { position: relative; width: 440px; max-width: 100%; height: 100%; overflow-y: auto; background: var(--surface); box-shadow: var(--shadow); padding: 26px 28px 30px; animation: slide .22s ease-out; }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes slide { from { transform: translateX(24px); opacity: 0; } }
+  .drawer h2 { margin: 0; font-size: 21px; }
+  .drawer .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .drawer .hint { color: var(--muted); font-size: 14px; margin: 0 0 6px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* license ticket */
+  .ticket { margin-top: 22px; border-radius: 16px; background: var(--ink); color: var(--surface); position: relative; overflow: hidden; }
+  .ticket .top { padding: 20px 22px 18px; }
+  .ticket .lbl { font-size: 13px; opacity: .65; }
+  .ticket .k { font-family: var(--mono); font-size: 23px; font-weight: 600; letter-spacing: .08em; margin-top: 4px; word-break: break-all; }
+  .ticket .cut { position: relative; height: 0; border-top: 2px dashed rgba(255,255,255,.22); margin: 0 18px; }
+  .ticket .cut::before, .ticket .cut::after { content: ""; position: absolute; top: -12px; width: 22px; height: 22px; border-radius: 50%; background: var(--surface); }
+  .ticket .cut::before { left: -30px; } .ticket .cut::after { right: -30px; }
+  .ticket .bottom { padding: 14px 22px 20px; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; font-size: 14px; }
+  .ticket .bottom span { opacity: .65; }
+  .ticket .bottom b { font-weight: 600; text-align: right; }
+  .ticket-acts { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 12px; }
+  @media (prefers-color-scheme: dark) { .ticket { background: #e5eeea; color: #15211e; } .ticket .cut { border-top-color: rgba(0,0,0,.2); } }
+
+  /* settings */
+  .setgroup { display: grid; grid-template-columns: 260px 1fr; gap: 28px; padding: 26px 0; border-top: 1px solid var(--line); }
+  .setgroup:first-of-type { border-top: 0; padding-top: 4px; }
+  .setgroup h2 { margin: 0 0 4px; font-size: 17px; }
+  .setgroup .desc { color: var(--muted); font-size: 14px; margin: 0; }
+  .setgroup .fields { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 6px 20px 20px; }
+  .checks { display: flex; gap: 10px; flex-wrap: wrap; }
+  .check { display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 9px; margin: 0; color: var(--ink); font-size: 14.5px; cursor: pointer; }
+  .check input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
+  .check:has(input:checked) { border-color: var(--gold); background: var(--gold-soft); }
+  .planhead, .planrow { display: grid; grid-template-columns: 1fr 96px 130px 32px; gap: 8px; align-items: center; }
+  .planhead { margin: 12px 0 4px; font-size: 13px; color: var(--muted); }
+  .planrow { margin-top: 8px; }
+  .savebar { position: sticky; bottom: 16px; margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 10px 18px; box-shadow: var(--shadow); }
+  .savebar .sub { font-size: 14px; }
+  .savebar.dirty { border-color: var(--accent); }
+  .savebar.dirty .sub { color: var(--ink); font-weight: 500; }
+
+  .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: var(--ink); color: var(--surface); padding: 9px 16px; border-radius: 9px; font-size: 14px; z-index: 60; }
+
+  @media (max-width: 860px) {
+    .shell { grid-template-columns: 1fr; }
+    .side { position: sticky; z-index: 10; height: auto; flex-direction: row; align-items: center; gap: 8px; padding: 10px 14px; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+    .side .mark { margin: 0 8px 0 0; }
+    .side .mark > span:last-child { display: none; }
+    .navitem { white-space: nowrap; flex: none; }
+    .side-foot .navitem { width: auto !important; }
+    .side nav { display: flex; }
+    .navitem .count { display: none; }
+    .side-foot { margin: 0 0 0 auto; padding: 0; border: 0; }
+    .side-foot .who { display: none; }
+    .main { padding: 22px 16px 60px; }
+    .setgroup { grid-template-columns: 1fr; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 20 20"><path d="M10 3v9m-3.5-3.5L10 12l3.5-3.5M4 16h12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8m-3 3 2.5 2.5M14 9l2 2"/></g></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 19.5c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 15.3c1.4.6 2.4 2 2.9 4.2"/></g></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></g></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></g></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></g></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></g></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v3.5h3.5M4 13a8 8 0 0 0 14.6 4.5M20 20v-3.5h-3.5"/></g></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l4-4-4-4M14 12H4"/></g></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 20h14"/></g></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+</svg>
+
+<!-- Setup -->
+<div class="auth hidden" id="setupView">
+  <div class="authbox">
+    <div class="mark"><span class="logo"><svg class="i"><use href="#i-logo"/></svg></span><span>Lead Exporter<small>অ্যাডমিন</small></span></div>
+    <h1>Supabase কানেক্ট করো</h1>
+    <p>Supabase-এর Data API থেকে Project URL আর API Keys থেকে publishable key কপি করে বসাও। এগুলো শুধু এই ব্রাউজারে থাকবে।</p>
+    <form id="setupForm">
+      <label for="sUrl">Project URL</label>
+      <input id="sUrl" placeholder="https://xxxx.supabase.co" required autocomplete="off">
+      <label for="sKey">Publishable key</label>
+      <input id="sKey" placeholder="sb_publishable_…" required autocomplete="off">
+      <label for="sLink">এক্সটেনশনের Web Store লিংক (ঐচ্ছিক)</label>
+      <input id="sLink" placeholder="https://chromewebstore.google.com/detail/…" autocomplete="off">
+      <button class="btn full">সেভ করো</button>
+    </form>
+  </div>
+</div>
+
+<!-- Login -->
+<div class="auth hidden" id="loginView">
+  <div class="authbox">
+    <div class="mark"><span class="logo"><svg class="i"><use href="#i-logo"/></svg></span><span>Lead Exporter<small>অ্যাডমিন</small></span></div>
+    <h1>লগইন করো</h1>
+    <p>Supabase-এ যে অ্যাডমিন ইউজার বানিয়েছ, তার ইমেইল আর পাসওয়ার্ড দাও।</p>
+    <form id="loginForm">
+      <label for="email">ইমেইল</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">পাসওয়ার্ড</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button class="btn full" id="loginBtn">লগইন করো</button>
+      <div class="msg hidden" id="loginMsg"></div>
+    </form>
+    <div class="alt"><button type="button" class="lnk" id="resetSetup">Supabase সেটিং বদলাও</button></div>
+  </div>
+</div>
+
+<!-- App -->
+<div class="shell hidden" id="appView">
+  <aside class="side">
+    <div class="mark"><span class="logo"><svg class="i"><use href="#i-logo"/></svg></span><span>Lead Exporter<small>অ্যাডমিন</small></span></div>
+    <nav aria-label="মেনু">
+      <button class="navitem" data-view="lic"><svg class="i"><use href="#i-key"/></svg>লাইসেন্স<span class="count num" id="navLicCount"></span></button>
+      <button class="navitem" data-view="users"><svg class="i"><use href="#i-users"/></svg>ইউজার<span class="count num" id="navUserCount"></span></button>
+      <button class="navitem" data-view="set"><svg class="i"><use href="#i-gear"/></svg>সেটিংস</button>
+    </nav>
+    <div class="side-foot">
+      <div class="who" id="who"></div>
+      <button class="navitem" id="logout" style="width:100%"><svg class="i"><use href="#i-out"/></svg>লগআউট</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- Licenses -->
+    <section class="view" id="licView">
+      <header class="pagehead">
+        <div><h1>লাইসেন্স</h1><p id="licSummary">লোড হচ্ছে…</p></div>
+        <button class="btn" id="openNew"><svg class="i"><use href="#i-plus"/></svg>নতুন লাইসেন্স</button>
+      </header>
+      <div class="toolbar">
+        <div class="search"><svg><use href="#i-search"/></svg><input id="search" type="search" placeholder="নাম, ফোন, কী বা TrxID" aria-label="লাইসেন্স খোঁজো"></div>
+        <div class="seg" id="statusSeg" role="group" aria-label="অবস্থা">
+          <button data-v="" aria-pressed="true">সব</button><button data-v="active" aria-pressed="false">চালু</button><button data-v="blocked" aria-pressed="false">ব্লক</button>
+        </div>
+        <div class="right"><button class="iconbtn" id="refresh" title="রিফ্রেশ" aria-label="রিফ্রেশ"><svg class="i"><use href="#i-refresh"/></svg></button></div>
+      </div>
+      <div class="tablecard">
+        <div class="tablewrap"><table>
+          <thead><tr><th>কাস্টমার</th><th>লাইসেন্স কী</th><th>প্ল্যান</th><th>ডিভাইস</th><th>অবস্থা</th><th>তৈরি</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table></div>
+        <div class="empty hidden" id="empty"></div>
+      </div>
+    </section>
+
+    <!-- Users -->
+    <section class="view hidden" id="usersView">
+      <header class="pagehead">
+        <div><h1>ইউজার</h1><p id="userSummary">লোড হচ্ছে…</p></div>
+        <button class="btn ghost" id="uExport"><svg class="i"><use href="#i-down"/></svg>CSV ডাউনলোড</button>
+      </header>
+      <div class="toolbar">
+        <div class="search"><svg><use href="#i-search"/></svg><input id="uSearch" type="search" placeholder="নম্বর বা কাস্টমারের নাম" aria-label="ইউজার খোঁজো"></div>
+        <div class="seg" id="userSeg" role="group" aria-label="ধরন">
+          <button data-v="" aria-pressed="true">সব</button><button data-v="paid" aria-pressed="false">Paid</button><button data-v="free" aria-pressed="false">Free</button>
+        </div>
+        <div class="right"><button class="iconbtn" id="uRefresh" title="রিফ্রেশ" aria-label="রিফ্রেশ"><svg class="i"><use href="#i-refresh"/></svg></button></div>
+      </div>
+      <div class="tablecard">
+        <div class="tablewrap"><table>
+          <thead><tr><th>WhatsApp নম্বর</th><th>ধরন</th><th>ভার্সন</th><th>ডিভাইস</th><th>প্রথম ব্যবহার</th><th>শেষ ব্যবহার</th><th></th></tr></thead>
+          <tbody id="uRows"></tbody>
+        </table></div>
+        <div class="empty hidden" id="uEmpty"></div>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section class="view hidden" id="setView">
+      <header class="pagehead"><div><h1>সেটিংস</h1><p>এখানে যা বদলাবে, কাস্টমার পরেরবার এক্সটেনশন খুললেই পাবে। Web Store রিভিউ লাগবে না।</p></div></header>
+      <div class="msg hidden" id="setMsg" style="margin:0 0 16px"></div>
+      <form id="setForm" onsubmit="return false">
+        <div class="setgroup">
+          <div><h2>ফ্রি ভার্সন</h2><p class="desc">ফ্রি ইউজার প্রতি ফাইলে কতগুলো রো পাবে, আর কোন ট্যাব শুধু Premium-এ খুলবে।</p></div>
+          <div class="fields">
+            <div class="two">
+              <div><label for="fLimit">প্রতি ফাইলে রো</label><input id="fLimit" type="number" min="0" max="100000" class="num"></div>
+              <div><label for="fBuy">লাইসেন্স কেনার লিংক</label><input id="fBuy" placeholder="https://wa.me/8801XXXXXXXXX"></div>
+            </div>
+            <label>শুধু Premium-এ</label>
+            <div class="checks">
+              <label class="check"><input type="checkbox" id="pGroups">Groups</label>
+              <label class="check"><input type="checkbox" id="pAudience">Audience</label>
+              <label class="check"><input type="checkbox" id="pChart">Chart</label>
+            </div>
+          </div>
+        </div>
+        <div class="setgroup">
+          <div><h2>নোটিশ</h2><p class="desc">সব কাস্টমারের এক্সটেনশনের উপরে দেখাবে। খালি রাখলে কিছু দেখাবে না। এক্সটেনশন ইংরেজিতে, তাই লেখাও ইংরেজিতে দাও।</p></div>
+          <div class="fields">
+            <label for="fNotice">লেখা</label>
+            <textarea id="fNotice" rows="2" placeholder="Launch offer: 40% off lifetime licenses this week."></textarea>
+            <label for="fNoticeType">ধরন</label>
+            <select id="fNoticeType"><option value="info">সাধারণ তথ্য</option><option value="offer">অফার</option><option value="warning">সতর্কতা</option></select>
+          </div>
+        </div>
+        <div class="setgroup">
+          <div><h2>আপডেট মেসেজ</h2><p class="desc">নতুন ভার্সন Web Store-এ পাবলিশ হলে নম্বরটা বসাও। এর চেয়ে পুরনো ভার্সনে থাকা কাস্টমার আপডেটের মেসেজ দেখবে।</p></div>
+          <div class="fields">
+            <div class="two">
+              <div><label for="fLatest">সর্বশেষ ভার্সন</label><input id="fLatest" placeholder="2.1.0" class="num"></div>
+              <div><label for="fMin">অবশ্যই লাগবে (ঐচ্ছিক)</label><input id="fMin" placeholder="খালি রাখা যায়" class="num"></div>
+            </div>
+            <label for="fUpdMsg">মেসেজ (ইংরেজিতে, ঐচ্ছিক)</label>
+            <input id="fUpdMsg" placeholder="New: hourly chart and faster scanning.">
+          </div>
+        </div>
+        <div class="setgroup">
+          <div><h2>প্ল্যান</h2><p class="desc">এক্সটেনশনের Premium ট্যাবে দেখাবে। নতুন লাইসেন্স বানানোর সময় এখান থেকে বেছে নেবে।</p></div>
+          <div class="fields">
+            <div class="planhead"><span>নাম</span><span>ডিভাইস</span><span>দাম</span><span></span></div>
+            <div id="planRows"></div>
+            <button type="button" class="btn ghost sm" id="addPlan" style="margin-top:12px"><svg class="i" style="width:15px;height:15px"><use href="#i-plus"/></svg>প্ল্যান যোগ করো</button>
+          </div>
+        </div>
+      </form>
+      <div class="savebar" id="savebar"><span class="sub" id="savedAt"></span><button class="btn" id="saveSettings">সেটিংস সেভ করো</button></div>
+    </section>
+  </main>
+</div>
+
+<!-- New license drawer -->
+<div class="drawer hidden" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+  <div class="scrim" id="scrim"></div>
+  <div class="panel">
+    <div class="head"><h2 id="drawerTitle">নতুন লাইসেন্স</h2><button class="iconbtn" id="closeDrawer" aria-label="বন্ধ করো"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <p class="hint">টাকা পাওয়ার পর কাস্টমারের তথ্য দাও। কী নিজে থেকে তৈরি হবে।</p>
+    <form id="createForm">
+      <label for="cName">কাস্টমারের নাম</label>
+      <input id="cName" required>
+      <div class="two">
+        <div><label for="cPhone">ফোন</label><input id="cPhone" inputmode="tel" placeholder="01XXXXXXXXX" class="num"></div>
+        <div><label for="cPay">bKash/Nagad TrxID</label><input id="cPay" class="num"></div>
+      </div>
+      <div class="two">
+        <div><label for="cPlan">প্ল্যান</label><select id="cPlan"></select></div>
+        <div><label for="cMax">ডিভাইস</label><select id="cMax" class="num"><option>1</option><option>2</option><option>3</option><option>5</option></select></div>
+      </div>
+      <label for="cNote">নোট (ঐচ্ছিক)</label>
+      <textarea id="cNote" rows="2"></textarea>
+      <button class="btn full" id="createBtn" style="margin-top:18px">লাইসেন্স বানাও</button>
+    </form>
+    <div class="hidden" id="ticketBox">
+      <div class="ticket">
+        <div class="top"><div class="lbl">লাইসেন্স কী</div><div class="k" id="tKey"></div></div>
+        <div class="cut"></div>
+        <div class="bottom">
+          <span>কাস্টমার</span><b id="tName"></b>
+          <span>প্ল্যান</span><b id="tPlan"></b>
+          <span>ডিভাইস</span><b id="tDev" class="num"></b>
+        </div>
+      </div>
+      <div class="ticket-acts">
+        <button class="btn" id="tCopyMsg"><svg class="i"><use href="#i-msg"/></svg>কাস্টমারের মেসেজ কপি করো</button>
+        <button class="btn ghost" id="tCopyKey" aria-label="শুধু কী কপি করো" title="শুধু কী কপি করো"><svg class="i"><use href="#i-copy"/></svg></button>
+      </div>
+      <button class="btn ghost full" id="anotherBtn" style="margin-top:8px">আরেকটা লাইসেন্স বানাও</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const bn = (n) => Number(n).toLocaleString("bn-BD");
+const icon = (id, size) => `<svg class="i"${size ? ` style="width:${size}px;height:${size}px"` : ""}><use href="#i-${id}"/></svg>`;
+let cfg = JSON.parse(localStorage.getItem("le_cfg") || "null");
+if (cfg && cfg.url) { try { cfg.url = new URL(cfg.url).origin; } catch (_) {} }
+let session = JSON.parse(localStorage.getItem("le_session") || "null");
+let licenses = [];
+let users = [];
+let settings = null;
+let licFilter = "", userFilter = "";
+
+function show(view) { ["setupView", "loginView", "appView"].forEach((v) => $(v).classList.toggle("hidden", v !== view)); }
+function toast(t) {
+  const el = $("toast"); el.textContent = t; el.classList.remove("hidden");
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add("hidden"), 2200);
+}
+async function copy(text, msg) { await navigator.clipboard.writeText(text); toast(msg || "কপি হয়েছে"); }
+const fmtDate = (s) => new Date(s).toLocaleDateString("bn-BD", { day: "numeric", month: "short", year: "numeric" });
+const fmtDT = (s) => new Date(s).toLocaleString("bn-BD", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+function ago(s) {
+  const m = Math.round((Date.now() - new Date(s).getTime()) / 60000);
+  if (m < 2) return "এইমাত্র";
+  if (m < 60) return `${bn(m)} মিনিট আগে`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `${bn(h)} ঘণ্টা আগে`;
+  const d = Math.round(h / 24);
+  if (d < 30) return `${bn(d)} দিন আগে`;
+  return fmtDate(s);
+}
+
+/* ---------- Supabase REST ---------- */
+async function authCall(grant, body) {
+  const r = await fetch(`${cfg.url}/auth/v1/token?grant_type=${grant}`, {
+    method: "POST", headers: { apikey: cfg.key, "Content-Type": "application/json" }, body: JSON.stringify(body),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error_description || j.msg || j.message || "লগইন হয়নি");
+  session = { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in - 60) * 1000, email: (j.user && j.user.email) || (session && session.email) };
+  localStorage.setItem("le_session", JSON.stringify(session));
+}
+async function api(path, opts = {}) {
+  if (session && Date.now() > session.exp) {
+    try { await authCall("refresh_token", { refresh_token: session.refresh }); }
+    catch (e) { logout(); throw new Error("সেশন শেষ, আবার লগইন করো"); }
+  }
+  const r = await fetch(`${cfg.url}/rest/v1/${path}`, {
+    ...opts,
+    headers: { apikey: cfg.key, Authorization: `Bearer ${session.access}`, "Content-Type": "application/json", ...(opts.headers || {}) },
+  });
+  if (r.status === 401) { logout(); throw new Error("সেশন শেষ, আবার লগইন করো"); }
+  const text = await r.text();
+  const data = text ? JSON.parse(text) : null;
+  if (!r.ok) throw new Error((data && data.message) || `Error ${r.status}`);
+  return data;
+}
+
+/* ---------- Setup & login ---------- */
+$("setupForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  let url = $("sUrl").value.trim();
+  try { url = new URL(url.includes("://") ? url : "https://" + url).origin; } catch (_) {}
+  cfg = { url, key: $("sKey").value.trim(), link: $("sLink").value.trim() };
+  localStorage.setItem("le_cfg", JSON.stringify(cfg));
+  show("loginView");
+});
+$("resetSetup").addEventListener("click", () => {
+  if (cfg) { $("sUrl").value = cfg.url; $("sKey").value = cfg.key; $("sLink").value = cfg.link || ""; }
+  show("setupView");
+});
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = $("loginBtn"); btn.disabled = true; btn.textContent = "লগইন হচ্ছে…";
+  $("loginMsg").classList.add("hidden");
+  try {
+    await authCall("password", { email: $("email").value.trim(), password: $("password").value });
+    await enterApp();
+  } catch (err) {
+    const m = err.message || "";
+    $("loginMsg").textContent =
+      /invalid login credentials/i.test(m) ? "ইমেইল বা পাসওয়ার্ড ভুল। Supabase → Authentication → Users-এ এই ইমেইলের ইউজার আছে কিনা দেখো।" :
+      /api key|apikey|jwt/i.test(m) ? "API key ভুল। \"Supabase সেটিং বদলাও\" থেকে publishable key আবার কপি করে বসাও।" :
+      /not confirmed/i.test(m) ? "ইমেইল কনফার্ম হয়নি। Supabase → Authentication → Users-এ ইউজারটা মুছে Auto Confirm অন রেখে আবার বানাও।" :
+      /failed to fetch|networkerror/i.test(m) ? "সার্ভারে কানেক্ট হয়নি। Project URL ঠিক আছে কিনা দেখো।" :
+      "Error: " + m;
+    $("loginMsg").classList.remove("hidden");
+  } finally { btn.disabled = false; btn.textContent = "লগইন করো"; }
+});
+function logout() { session = null; localStorage.removeItem("le_session"); show("loginView"); }
+$("logout").addEventListener("click", logout);
+
+async function enterApp() {
+  const me = await api("admins?select=user_id");
+  if (!me || !me.length) {
+    logout();
+    $("loginMsg").textContent = "এই ইউজার অ্যাডমিন না। SQL Editor-এ admins টেবিলে এই ইউজারকে যোগ করো (README দেখো)।";
+    $("loginMsg").classList.remove("hidden");
+    return;
+  }
+  show("appView");
+  $("who").textContent = session.email || "";
+  go(localStorage.getItem("le_view") || "lic");
+  load(); loadSettings(); loadUsers();
+}
+
+/* ---------- Navigation ---------- */
+function go(view) {
+  if (!["lic", "users", "set"].includes(view)) view = "lic";
+  localStorage.setItem("le_view", view);
+  $("licView").classList.toggle("hidden", view !== "lic");
+  $("usersView").classList.toggle("hidden", view !== "users");
+  $("setView").classList.toggle("hidden", view !== "set");
+  document.querySelectorAll(".navitem[data-view]").forEach((b) => { if (b.dataset.view === view) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+}
+document.querySelectorAll(".navitem[data-view]").forEach((b) => b.addEventListener("click", () => {
+  go(b.dataset.view);
+  if (b.dataset.view === "users") loadUsers();
+}));
+function segment(id, onChange) {
+  const seg = $(id);
+  seg.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+    seg.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    onChange(b.dataset.v);
+  }));
+}
+
+/* ---------- Row menu ---------- */
+let menuEl = null;
+function closeMenu() { if (menuEl) { menuEl.remove(); menuEl = null; } }
+function openMenu(anchor, items) {
+  closeMenu();
+  menuEl = document.createElement("div");
+  menuEl.className = "menu";
+  menuEl.setAttribute("role", "menu");
+  for (const it of items) {
+    if (it === "-") { menuEl.append(document.createElement("hr")); continue; }
+    const b = document.createElement("button");
+    b.type = "button"; b.setAttribute("role", "menuitem");
+    if (it.danger) b.className = "danger";
+    b.textContent = it.label;
+    b.onclick = () => { closeMenu(); it.run(); };
+    menuEl.append(b);
+  }
+  document.body.append(menuEl);
+  const r = anchor.getBoundingClientRect();
+  const mh = menuEl.offsetHeight, mw = menuEl.offsetWidth;
+  const top = r.bottom + 6 + mh > innerHeight ? r.top - mh - 6 : r.bottom + 6;
+  menuEl.style.top = `${Math.max(8, top)}px`;
+  menuEl.style.left = `${Math.max(8, Math.min(innerWidth - mw - 8, r.right - mw))}px`;
+  menuEl.querySelector("button").focus();
+}
+document.addEventListener("mousedown", (e) => { if (menuEl && !menuEl.contains(e.target)) closeMenu(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeMenu(); closeDrawer(); } });
+window.addEventListener("scroll", closeMenu, true);
+
+/* ---------- Licenses ---------- */
+async function load() {
+  try {
+    licenses = await api("licenses?select=*,activations(device_id,device_label,activated_at,last_seen)&order=created_at.desc");
+    renderTable();
+  } catch (e) { toast(e.message); }
+}
+function customerMessage(l) {
+  return [
+    `ধন্যবাদ, ${l.customer_name || ""}! আপনার Lead Exporter লাইফটাইম লাইসেন্স কী:`,
+    "",
+    l.license_key,
+    "",
+    cfg.link ? `১. এক্সটেনশন ইনস্টল করুন: ${cfg.link}` : "১. Lead Exporter এক্সটেনশন ইনস্টল করুন।",
+    "২. web.whatsapp.com খুলে এক্সটেনশন আইকনে ক্লিক করুন।",
+    "৩. Premium ♛ ট্যাবে গিয়ে কী-টা বসিয়ে \"Activate\" চাপুন।",
+    "",
+    `এই লাইসেন্স ${bn(l.max_devices)}টি ডিভাইসে চালানো যাবে।`,
+  ].join("\n");
+}
+const planName = (l) => (l.plan && l.plan !== "lifetime" ? l.plan : "Lifetime");
+
+function renderTable() {
+  const q = $("search").value.trim().toLowerCase();
+  const list = licenses.filter((l) => (!licFilter || l.status === licFilter) &&
+    (!q || [l.customer_name, l.customer_phone, l.license_key, l.payment_ref, l.note].some((v) => v && String(v).toLowerCase().includes(q))));
+  const active = licenses.filter((l) => l.status === "active").length;
+  const blocked = licenses.length - active;
+  const devs = licenses.reduce((a, l) => a + (l.activations || []).length, 0);
+  $("navLicCount").textContent = licenses.length ? bn(licenses.length) : "";
+  $("licSummary").innerHTML = licenses.length
+    ? `<b>${bn(licenses.length)}টি</b> লাইসেন্স, ${bn(active)}টি চালু${blocked ? `, ${bn(blocked)}টি ব্লক` : ""}। মোট <b>${bn(devs)}টি</b> ডিভাইসে অ্যাক্টিভ।`
+    : "এখনও কোনো লাইসেন্স বানানো হয়নি।";
+
+  const tb = $("rows"); tb.innerHTML = "";
+  for (const l of list) {
+    const acts = l.activations || [];
+    const tr = document.createElement("tr");
+    if (l.status === "blocked") tr.className = "off";
+    const pctUsed = Math.min(100, (acts.length / Math.max(1, l.max_devices)) * 100);
+    tr.innerHTML = `
+      <td class="who-cell"><b class="nm"></b><span class="sub ph"></span></td>
+      <td><span class="key"><span class="kk"></span><button class="iconbtn ck" title="কী কপি করো" aria-label="কী কপি করো">${icon("copy")}</button></span></td>
+      <td><span class="pl"></span><div class="sub pay"></div></td>
+      <td><div class="devs"><span class="num">${bn(acts.length)}/${bn(l.max_devices)}</span><span class="meter ${pctUsed >= 100 ? "full" : ""}"><i style="width:${pctUsed}%"></i></span></div></td>
+      <td><span class="state ${l.status === "blocked" ? "off" : ""}">${l.status === "blocked" ? "ব্লক" : "চালু"}</span></td>
+      <td class="sub num">${fmtDate(l.created_at)}</td>
+      <td><div class="rowacts"><button class="btn ghost sm mg">${icon("msg", 15)}মেসেজ</button><button class="iconbtn mr" aria-label="আরও অপশন" aria-haspopup="menu">${icon("more")}</button></div></td>`;
+    tr.querySelector(".nm").textContent = l.customer_name || "নাম নেই";
+    tr.querySelector(".ph").textContent = [l.customer_phone, l.note].filter(Boolean).join(", ");
+    tr.querySelector(".kk").textContent = l.license_key;
+    tr.querySelector(".pl").textContent = planName(l);
+    tr.querySelector(".pay").textContent = l.payment_ref ? "TrxID " + l.payment_ref : "";
+    tr.children[3].title = acts.map((a) => `${a.device_label || "Device"}: শেষ চালু ${fmtDT(a.last_seen)}`).join("\n") || "এখনও কোনো ডিভাইসে চালু হয়নি";
+    tr.querySelector(".ck").onclick = () => copy(l.license_key, "কী কপি হয়েছে");
+    tr.querySelector(".mg").onclick = () => copy(customerMessage(l), "মেসেজ কপি হয়েছে");
+    tr.querySelector(".mr").onclick = (e) => openMenu(e.currentTarget, [
+      { label: "ডিভাইস লিমিট বদলাও", run: () => action("limit", l) },
+      { label: "ডিভাইস রিসেট করো", run: () => action("reset", l) },
+      "-",
+      { label: l.status === "active" ? "ব্লক করো" : "আবার চালু করো", danger: l.status === "active", run: () => action("toggle", l) },
+      { label: "মুছে ফেলো", danger: true, run: () => action("delete", l) },
+    ]);
+    tb.append(tr);
+  }
+  const empty = $("empty");
+  empty.classList.toggle("hidden", list.length > 0);
+  empty.innerHTML = licenses.length
+    ? "<b>কিছু পাওয়া যায়নি</b>অন্য নাম, ফোন বা কী দিয়ে খোঁজো।"
+    : `<b>প্রথম লাইসেন্স বানাও</b>কাস্টমার টাকা পাঠালে এখান থেকে কী তৈরি করে পাঠিয়ে দাও।<br><button class="btn" onclick="openDrawer()">${icon("plus")}নতুন লাইসেন্স</button>`;
+}
+async function action(a, l) {
+  try {
+    if (a === "limit") {
+      const v = prompt("কতগুলো ডিভাইসে চালানো যাবে?", l.max_devices);
+      const n = parseInt(v, 10);
+      if (!v || !(n >= 1 && n <= 50)) return;
+      await api(`licenses?id=eq.${l.id}`, { method: "PATCH", body: JSON.stringify({ max_devices: n }) });
+      toast("ডিভাইস লিমিট বদলানো হয়েছে");
+    }
+    if (a === "reset") {
+      if (!confirm(`${l.customer_name || "এই কাস্টমার"}-এর সব ডিভাইস থেকে লাইসেন্স সরাবে? কাস্টমার নতুন ডিভাইসে আবার অ্যাক্টিভেট করতে পারবে।`)) return;
+      await api(`activations?license_id=eq.${l.id}`, { method: "DELETE" });
+      toast("ডিভাইস রিসেট হয়েছে");
+    }
+    if (a === "toggle") {
+      const to = l.status === "active" ? "blocked" : "active";
+      if (to === "blocked" && !confirm("এই লাইসেন্স ব্লক করবে? ২৪ ঘণ্টার মধ্যে কাস্টমারের এক্সটেনশন ফ্রি ভার্সনে চলে যাবে।")) return;
+      await api(`licenses?id=eq.${l.id}`, { method: "PATCH", body: JSON.stringify({ status: to }) });
+      toast(to === "blocked" ? "ব্লক করা হয়েছে" : "আবার চালু করা হয়েছে");
+    }
+    if (a === "delete") {
+      if (!confirm("লাইসেন্সটা পুরোপুরি মুছে ফেলবে? এটা আর ফেরত আনা যাবে না।")) return;
+      await api(`licenses?id=eq.${l.id}`, { method: "DELETE" });
+      toast("মুছে ফেলা হয়েছে");
+    }
+    load(); loadUsers();
+  } catch (e) { toast(e.message); }
+}
+$("search").addEventListener("input", renderTable);
+segment("statusSeg", (v) => { licFilter = v; renderTable(); });
+$("refresh").addEventListener("click", () => { load(); toast("রিফ্রেশ হয়েছে"); });
+
+/* ---------- Drawer ---------- */
+function openDrawer() {
+  $("drawer").classList.remove("hidden");
+  $("createForm").classList.remove("hidden");
+  $("ticketBox").classList.add("hidden");
+  fillPlanSelect();
+  setTimeout(() => $("cName").focus(), 50);
+}
+function closeDrawer() { $("drawer").classList.add("hidden"); }
+$("openNew").addEventListener("click", openDrawer);
+$("closeDrawer").addEventListener("click", closeDrawer);
+$("scrim").addEventListener("click", closeDrawer);
+$("anotherBtn").addEventListener("click", () => { $("createForm").reset(); openDrawer(); });
+$("createForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = $("createBtn"); btn.disabled = true; btn.textContent = "বানানো হচ্ছে…";
+  try {
+    const body = {
+      customer_name: $("cName").value.trim(),
+      customer_phone: $("cPhone").value.trim() || null,
+      payment_ref: $("cPay").value.trim() || null,
+      max_devices: parseInt($("cMax").value, 10),
+      plan: $("cPlan").value || "lifetime",
+      note: $("cNote").value.trim() || null,
+    };
+    const [l] = await api("licenses", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(body) });
+    $("tKey").textContent = l.license_key;
+    $("tName").textContent = l.customer_name || "";
+    $("tPlan").textContent = planName(l);
+    $("tDev").textContent = `${bn(l.max_devices)}টি`;
+    $("tCopyMsg").onclick = () => copy(customerMessage(l), "মেসেজ কপি হয়েছে");
+    $("tCopyKey").onclick = () => copy(l.license_key, "কী কপি হয়েছে");
+    $("createForm").classList.add("hidden");
+    $("ticketBox").classList.remove("hidden");
+    e.target.reset();
+    load();
+  } catch (err) { toast(err.message); }
+  finally { btn.disabled = false; btn.textContent = "লাইসেন্স বানাও"; }
+});
+
+/* ---------- Users ---------- */
+async function loadUsers() {
+  const empty = $("uEmpty");
+  try {
+    const [inst, acts] = await Promise.all([
+      api("installs?select=device_id,wa_number,version,device_label,first_seen,last_seen&order=last_seen.desc&limit=10000"),
+      api("activations?select=device_id,licenses(customer_name,plan,status)&limit=10000"),
+    ]);
+    const paidDev = new Map();
+    for (const a of acts || []) if (a.licenses && a.licenses.status === "active") paidDev.set(a.device_id, a.licenses);
+    const byNum = new Map();
+    for (const i of inst || []) {
+      const key = i.wa_number || "device:" + i.device_id;
+      let u = byNum.get(key);
+      if (!u) { u = { number: i.wa_number, devices: new Set(), labels: new Set(), version: i.version, first: i.first_seen, last: i.last_seen, license: null }; byNum.set(key, u); }
+      u.devices.add(i.device_id);
+      if (i.device_label) u.labels.add(i.device_label);
+      if (i.first_seen < u.first) u.first = i.first_seen;
+      if (i.last_seen > u.last) { u.last = i.last_seen; u.version = i.version; }
+      if (!u.license && paidDev.has(i.device_id)) u.license = paidDev.get(i.device_id);
+    }
+    users = Array.from(byNum.values());
+    empty.dataset.err = "";
+  } catch (e) {
+    users = [];
+    empty.dataset.err = /installs|relation|schema cache|404/i.test(e.message)
+      ? "ইউজার লিস্টের টেবিল পাওয়া যায়নি। Supabase SQL Editor-এ update-v3.sql রান করো।" : e.message;
+  }
+  renderUsers();
+}
+function filteredUsers() {
+  const q = $("uSearch").value.trim().toLowerCase();
+  const digits = q.replace(/\D/g, "");
+  return users.filter((u) => (!userFilter || (userFilter === "paid") === !!u.license) &&
+    (!q || (digits && (u.number || "").includes(digits)) || (u.license && (u.license.customer_name || "").toLowerCase().includes(q))));
+}
+function renderUsers() {
+  const week = Date.now() - 7 * 86400000;
+  const paid = users.filter((u) => u.license).length;
+  const active = users.filter((u) => new Date(u.last).getTime() > week).length;
+  $("navUserCount").textContent = users.length ? bn(users.length) : "";
+  $("userSummary").innerHTML = users.length
+    ? `<b>${bn(users.length)} জন</b> এক্সটেনশন ব্যবহার করছে: ${bn(paid)} জন Paid, ${bn(users.length - paid)} জন Free। শেষ ৭ দিনে সক্রিয় ${bn(active)} জন।`
+    : "এক্সটেনশন খুলে অনুমতি দিলে ইউজার এখানে দেখাবে।";
+  const list = filteredUsers();
+  const tb = $("uRows"); tb.innerHTML = "";
+  for (const u of list) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="who-cell"><b class="num nm"></b><span class="sub cu"></span></td>
+      <td><span class="badge ${u.license ? "paid" : "free"}">${u.license ? "Paid" : "Free"}</span></td>
+      <td class="sub num ver"></td>
+      <td class="sub dev"></td>
+      <td class="sub num">${fmtDate(u.first)}</td>
+      <td class="sub" title="${fmtDT(u.last)}">${ago(u.last)}</td>
+      <td><div class="rowacts"></div></td>`;
+    tr.querySelector(".nm").textContent = u.number ? "+" + u.number : "নম্বর পাওয়া যায়নি";
+    tr.querySelector(".cu").textContent = u.license ? [u.license.customer_name, u.license.plan && u.license.plan !== "lifetime" ? u.license.plan : ""].filter(Boolean).join(", ") : "";
+    tr.querySelector(".ver").textContent = u.version ? "v" + u.version : "";
+    tr.querySelector(".dev").textContent = `${bn(u.devices.size)}টি${u.labels.size ? ", " + [...u.labels].join(", ") : ""}`;
+    if (u.number) {
+      const a = document.createElement("a");
+      a.className = "btn ghost sm"; a.href = `https://wa.me/${u.number}`; a.target = "_blank"; a.rel = "noopener";
+      a.innerHTML = `${icon("msg", 15)}WhatsApp`; a.style.textDecoration = "none";
+      tr.querySelector(".rowacts").append(a);
+    }
+    tb.append(tr);
+  }
+  const empty = $("uEmpty");
+  empty.classList.toggle("hidden", list.length > 0 && !empty.dataset.err);
+  empty.innerHTML = empty.dataset.err ? `<b>লোড হয়নি</b>${empty.dataset.err}`
+    : users.length ? "<b>কিছু পাওয়া যায়নি</b>অন্য নম্বর বা নাম দিয়ে খোঁজো।"
+    : "<b>এখনও কোনো ইউজার নেই</b>নতুন ভার্সনের এক্সটেনশন WhatsApp Web-এ খুলে Agree চাপলেই এখানে দেখাবে।";
+}
+$("uSearch").addEventListener("input", renderUsers);
+segment("userSeg", (v) => { userFilter = v; renderUsers(); });
+$("uRefresh").addEventListener("click", () => { loadUsers(); toast("রিফ্রেশ হয়েছে"); });
+$("uExport").addEventListener("click", () => {
+  const list = filteredUsers();
+  if (!list.length) return toast("ডাউনলোড করার মতো ইউজার নেই");
+  const esc = (v) => { const t = String(v ?? ""); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  const rows = [["WhatsApp number", "Type", "Customer", "Plan", "Version", "Devices", "First used", "Last used"]];
+  for (const u of list) rows.push([u.number ? "+" + u.number : "", u.license ? "Paid" : "Free", u.license ? u.license.customer_name || "" : "",
+    u.license ? u.license.plan || "" : "", u.version || "", u.devices.size, new Date(u.first).toISOString().slice(0, 10), new Date(u.last).toISOString().slice(0, 10)]);
+  const blob = new Blob(["\uFEFF" + rows.map((r) => r.map(esc).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = `users${userFilter ? "_" + userFilter : ""}_${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.append(a); a.click(); a.remove();
+  toast(`${bn(list.length)} জনের লিস্ট ডাউনলোড হয়েছে`);
+});
+
+/* ---------- Settings ---------- */
+const DEFAULT_SETTINGS = { free_export_limit: 50, buy_link: "", notice: "", notice_type: "info", latest_version: "", min_version: "", update_message: "",
+  premium_only: { groups: false, audience: false, chart: false }, plans: [{ name: "Single", devices: 1, price: "" }, { name: "Agency", devices: 5, price: "" }] };
+let dirty = false;
+function setDirty(v) {
+  dirty = v;
+  $("savebar").classList.toggle("dirty", v);
+  if (v) $("savedAt").textContent = "সেভ না করা পরিবর্তন আছে";
+}
+async function loadSettings() {
+  const msg = $("setMsg");
+  msg.classList.add("hidden");
+  try {
+    const r = await api("app_settings?select=data,updated_at&id=eq.1");
+    settings = { ...DEFAULT_SETTINGS, ...((r && r[0] && r[0].data) || {}) };
+    settings.premium_only = { ...DEFAULT_SETTINGS.premium_only, ...(settings.premium_only || {}) };
+    if (!Array.isArray(settings.plans)) settings.plans = [];
+    $("savedAt").textContent = r && r[0] ? "শেষ সেভ " + ago(r[0].updated_at) : "";
+  } catch (e) {
+    settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+    msg.textContent = /app_settings|relation|schema cache|404/i.test(e.message)
+      ? "সেটিংসের টেবিল পাওয়া যায়নি। Supabase SQL Editor-এ setup-full.sql রান করো, তারপর পেজ রিফ্রেশ করো।" : e.message;
+    msg.classList.remove("hidden");
+  }
+  fillSettings(); fillPlanSelect(); setDirty(false);
+}
+function fillSettings() {
+  $("fLimit").value = settings.free_export_limit;
+  $("fBuy").value = settings.buy_link || "";
+  $("pGroups").checked = !!settings.premium_only.groups;
+  $("pAudience").checked = !!settings.premium_only.audience;
+  $("pChart").checked = !!settings.premium_only.chart;
+  $("fNotice").value = settings.notice || "";
+  $("fNoticeType").value = settings.notice_type || "info";
+  $("fLatest").value = settings.latest_version || "";
+  $("fMin").value = settings.min_version || "";
+  $("fUpdMsg").value = settings.update_message || "";
+  drawPlans();
+}
+function drawPlans() {
+  const box = $("planRows");
+  box.innerHTML = "";
+  settings.plans.forEach((p, i) => {
+    const row = document.createElement("div");
+    row.className = "planrow";
+    row.innerHTML = `<input placeholder="যেমন Agency" aria-label="প্ল্যানের নাম"><input type="number" min="1" max="50" class="num" aria-label="ডিভাইস"><input placeholder="যেমন ৳999" aria-label="দাম"><button type="button" class="iconbtn" aria-label="প্ল্যান মুছো" title="মুছো">${icon("x")}</button>`;
+    const [n, d, pr, del] = row.children;
+    n.value = p.name || ""; d.value = p.devices || 1; pr.value = p.price || "";
+    n.oninput = () => (p.name = n.value);
+    d.oninput = () => (p.devices = parseInt(d.value, 10) || 1);
+    pr.oninput = () => (p.price = pr.value);
+    del.onclick = () => { settings.plans.splice(i, 1); drawPlans(); setDirty(true); };
+    box.append(row);
+  });
+  if (!settings.plans.length) box.innerHTML = '<div class="sub" style="padding:8px 0">কোনো প্ল্যান নেই। নিচের বাটন দিয়ে যোগ করো।</div>';
+}
+$("addPlan").addEventListener("click", () => { settings.plans.push({ name: "", devices: 1, price: "" }); drawPlans(); setDirty(true); $("planRows").lastChild.querySelector("input").focus(); });
+$("setForm").addEventListener("input", () => setDirty(true));
+$("setForm").addEventListener("change", () => setDirty(true));
+window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+const VER_RE = /^\d+(\.\d+){0,3}$/;
+$("saveSettings").addEventListener("click", async () => {
+  const latest = $("fLatest").value.trim(), min = $("fMin").value.trim();
+  if ((latest && !VER_RE.test(latest)) || (min && !VER_RE.test(min))) return toast("ভার্সন এভাবে লেখো: 2.1.0");
+  const data = {
+    free_export_limit: Math.max(0, parseInt($("fLimit").value, 10) || 0),
+    buy_link: $("fBuy").value.trim(),
+    premium_only: { groups: $("pGroups").checked, audience: $("pAudience").checked, chart: $("pChart").checked },
+    notice: $("fNotice").value.trim(),
+    notice_type: $("fNoticeType").value,
+    latest_version: latest, min_version: min,
+    update_message: $("fUpdMsg").value.trim(),
+    plans: settings.plans.filter((p) => p.name && p.name.trim()).map((p) => ({ name: p.name.trim(), devices: Math.min(50, Math.max(1, parseInt(p.devices, 10) || 1)), price: (p.price || "").trim() })),
+  };
+  const btn = $("saveSettings"); btn.disabled = true; btn.textContent = "সেভ হচ্ছে…";
+  try {
+    await api("app_settings?id=eq.1", { method: "PATCH", body: JSON.stringify({ data, updated_at: new Date().toISOString() }) });
+    settings = { ...settings, ...data };
+    drawPlans(); fillPlanSelect(); setDirty(false);
+    $("savedAt").textContent = "এইমাত্র সেভ হয়েছে";
+    toast("সেটিংস সেভ হয়েছে");
+  } catch (e) { toast(e.message); }
+  finally { btn.disabled = false; btn.textContent = "সেটিংস সেভ করো"; }
+});
+function fillPlanSelect() {
+  const sel = $("cPlan");
+  const plans = (settings && settings.plans) || [];
+  const keep = sel.value;
+  sel.innerHTML = "";
+  if (!plans.length) sel.append(new Option("Lifetime", "lifetime"));
+  plans.forEach((p) => sel.append(new Option(p.price ? `${p.name} (${p.price})` : p.name, p.name)));
+  if (keep && [...sel.options].some((o) => o.value === keep)) sel.value = keep;
+  sel.onchange = () => { const p = plans.find((x) => x.name === sel.value); if (p) setMax(p.devices); };
+  sel.onchange();
+}
+function setMax(n) {
+  const sel = $("cMax");
+  if (![...sel.options].some((o) => Number(o.value) === n)) sel.append(new Option(String(n), String(n)));
+  sel.value = String(n);
+}
+
+/* ---------- Start ---------- */
+if (!cfg) show("setupView");
+else if (!session) show("loginView");
+else enterApp().catch(() => show("loginView"));
+</script>
+</body>
+</html>
