@@ -313,3 +313,4 @@ To look yourself: on web.whatsapp.com press F12 → **Application** tab → **In
 | 1.1 | License system, admin panel, free export limit |
 | 2.0 | Five tabs (Leads, Groups, Audience, Chart, Premium), full English UI, Country/Label/Replies/Contacts filters, live settings, notice, update message, plans |
 | 2.1 | User list (WhatsApp number, Paid/Free), first-run consent screen, redesigned admin panel |
+| 2.1.1 | Fixed the publishable key in `config.js`, longer activation timeout with one retry, clear activation error messages with error codes |

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Lead Exporter for WhatsApp Web",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Export WhatsApp Web leads and group members to Excel or CSV, with Facebook audiences and charts. Not affiliated with WhatsApp.",
   "permissions": [
     "scripting",
