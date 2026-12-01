@@ -262,7 +262,11 @@ To look yourself: on web.whatsapp.com press F12 → **Application** tab → **In
 | SQL error "duplicate key … admins_pkey" | This user is already an admin. Nothing to do. |
 | Settings say "টেবিল পাওয়া যায়নি" (table not found) | `setup-full.sql` hasn't been run, or an old database is missing `update-v3.sql`. |
 | Extension: "Couldn't connect to the WhatsApp tab" | Refresh the WhatsApp tab. This happens when the tab was open before the extension was installed. |
-| Extension: "Couldn't reach the server" | Wrong URL/key in `config.js`, or the Supabase project is paused (see section 8). |
+| Extension: "isn't set up correctly" (`not_configured`) | The customer's copy still has the placeholder `config.js`. Send them a zip built from the `extension` folder with your real URL and key. |
+| Extension: "rejected this copy" (`HTTP 401/403/404`) | Wrong key in `config.js`, or `setup-full.sql` hasn't been run. |
+| Extension: "Couldn't connect" (`network`) | The customer's internet, ISP/DNS, VPN or antivirus blocks `supabase.co`. Ask them to open `https://<project>.supabase.co/rest/v1/` in Chrome, or try a mobile hotspot. |
+| Extension: "took too long" (`timeout`) | Very slow internet. Activation waits 20 seconds. |
+| Extension: "having a problem right now" (`HTTP 5xx`) | The Supabase project is down or paused (see section 8). |
 | Suddenly 0 leads | WhatsApp changed its internal structure. See section 5. |
 | Excel shows numbers as `8.80133E+12` | Excel only displays them shortened; the CSV is fine. **Don't save it from Excel**, or the numbers really will be damaged. Upload the file to Meta directly. |
 | Groups tab is empty | Open the groups once in WhatsApp Web, then click **Connected** at the top of the extension to rescan. |
